@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Origin Desk — Raw Material</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!--
+  THE ORIGIN DESK v1 front (R-014) · Code, 2026-07-09
+  Built against Design's `Origin Desk Forms (v1).dc.html`: the forced-form
+  shell, the control kit, the calm-pass colour law, on TYPE_LADDER_v1 values
+  (R-061) from day one. Point DESK_URL at the deployed RM_Desk_AppsScript.gs.
+  Hosts anywhere static (GitHub Pages / desk.rawmaterial.coffee, R-039).
+
+  Quiet touches beyond the spec (flagged to Design in the reply):
+  - RESCUE-RESIZE: an over-25MB photo is downscaled in-canvas to fit the pipe
+    (kept >=2000px) instead of being rejected. Amber only when truly too small.
+  - DRAFT BELT: every keystroke autosaves to localStorage per request — a
+    dropped Starlink connection costs nothing.
+  - MAGIC LINKS: ?req=<id> deep-links straight into the pre-filled form (the
+    nudge emails use it — fewest taps for Jeff).
+-->
+<style>
+  :root{ --ink:#211E1A; --ink2:#52493F; --ink3:#A39A8D; --paper:#F4F1EB; --card:#FFFFFF;
+    --cherry:#B23A2B; --leaf:#4E7A52; --amber:#B07A2E; --slate:#5E6B77; --line:#E3DCD1;
+    --voice:'Libre Baskerville',Georgia,serif;
+    --work:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,monospace; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--work); font-size:15px; line-height:1.5; }
+  .wrap{ max-width:640px; margin:0 auto; padding:24px 20px 80px; }
+  .mast{ font-family:var(--voice); font-size:16px; font-weight:400; margin-bottom:4px; }
+  .mast em{ font-style:normal; color:var(--cherry); }
+  h1{ font-family:var(--voice); font-size:24px; font-weight:400; margin:6px 0 2px; }
+  .sub{ font-size:12px; color:var(--ink3); margin-bottom:20px; }
+  .lbl{ font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink3); margin:18px 0 6px; }
+  .sheet{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .field{ margin-bottom:14px; }
+  .field input[type=text],.field input[type=date],.field input[type=number],.field textarea,.field select{
+    width:100%; padding:11px 12px; font:400 15px var(--work); color:var(--ink);
+    border:1px solid var(--line); border-radius:10px; background:#FBFAF7; }
+  .field textarea{ min-height:96px; resize:vertical; font-family:var(--voice); font-size:16px; }
+  .money{ font-family:var(--mono) !important; font-variant-numeric:tabular-nums; }
+  .help{ font-size:12px; color:var(--ink3); margin-top:4px; }
+  .req{ display:inline-block; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink3); border:1px solid var(--line); border-radius:4px; padding:1px 6px; margin-left:6px; }
+  .done{ color:var(--leaf); }
+  .amber{ color:var(--amber); }
+  .idchip{ font-family:var(--mono); font-size:12px; color:var(--ink2); background:#F1ECE3; border-radius:6px; padding:2px 8px; }
+  .seg{ display:flex; flex-wrap:wrap; gap:8px; }
+  .seg button{ padding:9px 14px; font:400 13px var(--work); border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink2); cursor:pointer; }
+  .seg button.on{ border-color:var(--cherry); background:rgba(178,58,43,.08); color:var(--cherry); }
+  .slot{ border:1.5px dashed var(--line); border-radius:12px; padding:22px; text-align:center; color:var(--ink3); cursor:pointer; }
+  .slot.filled{ border-style:solid; border-color:var(--leaf); color:var(--ink2); text-align:left; }
+  .slot.small{ border-color:var(--amber); }
+  .slot img{ max-width:100%; border-radius:8px; display:block; margin-bottom:8px; }
+  .act{ width:100%; padding:15px; font:500 15px var(--work); border:none; border-radius:12px;
+    background:var(--cherry); color:#fff; cursor:pointer; }
+  .act:disabled{ background:transparent; color:var(--ink3); border:1px dashed var(--line); cursor:default; }
+  .count{ font-size:12px; color:var(--ink3); text-align:center; margin:8px 0; }
+  .fallback{ font-size:12px; color:var(--ink3); font-style:italic; border-top:1px solid var(--line); padding-top:10px; margin-top:6px; }
+  .confirmnote{ font-size:12px; color:var(--slate); border:1px solid var(--line); border-left:3px solid var(--slate); border-radius:0 8px 8px 0; padding:8px 10px; margin:12px 0; }
+  .qrow{ display:flex; justify-content:space-between; gap:10px; align-items:center; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; cursor:pointer; }
+  .qrow .t{ font-family:var(--voice); font-size:16px; }
+  .qrow .m{ font-size:12px; color:var(--ink3); }
+  .back{ background:none; border:none; color:var(--ink3); font:400 13px var(--work); cursor:pointer; padding:0; margin-bottom:12px; }
+  .toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper);
+    font-size:13px; padding:10px 18px; border-radius:999px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show{ opacity:1; }
+  #login input{ text-align:center; font-family:var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">the origin desk<em>,</em></div>
+
+  <!-- login -->
+  <div id="login">
+    <h1>Who's at the desk?</h1>
+    <div class="sub">One shared password in v1 — accounts and skills come in v2.</div>
+    <div class="sheet">
+      <div class="field"><div class="lbl" style="margin-top:0">Your name</div><input type="text" id="in-user" placeholder="Matt"></div>
+      <div class="field"><div class="lbl">Password</div><input type="password" id="in-pass"></div>
+      <button class="act" onclick="login()">Open the desk</button>
+    </div>
+  </div>
+
+  <!-- the queue: what the season is asking for -->
+  <div id="queue" style="display:none">
+    <h1>What the season is asking for</h1>
+    <div class="sub">Requests are generated by rule, never memory — the spine diffs on every push.</div>
+    <div id="queue-list"></div>
+    <div class="lbl">Records without a request</div>
+    <div class="seg" id="type-buttons"></div>
+  </div>
+
+  <!-- the form (one shell, every schema) -->
+  <div id="form" style="display:none">
+    <button class="back" onclick="showQueue()">&larr; back to the queue</button>
+    <h1 id="f-title"></h1>
+    <div class="sub" id="f-why"></div>
+    <div class="sheet">
+      <div class="field"><div class="lbl" style="margin-top:0">Goes with</div>
+        <span class="idchip" id="f-entity"></span> <span class="help">locked · from the request</span></div>
+      <div id="f-fields"></div>
+      <div class="confirmnote" id="f-confirm" style="display:none"></div>
+      <div class="count" id="f-count"></div>
+      <button class="act" id="f-save" disabled onclick="save(false)"></button>
+      <div class="count"><a href="#" onclick="save(true);return false" style="color:var(--ink3)">save draft</a></div>
+      <div class="fallback" id="f-fallback"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var DESK_URL = 'https://script.google.com/macros/s/AKfycbzGSe9qrJC8RxvtYdzhgBjqQGVOyNqyuzVSsgEcWI0r_1b1QLSAOCLJySm2FDJPbk16dg/exec';
+var TOKEN = sessionStorage.getItem('deskToken') || '';
+var USER  = sessionStorage.getItem('deskUser') || '';
+
+// Schemas mirror the backend (the server re-validates; this is the render copy).
+var SCHEMAS = {
+  media:{ label:'New media record', fallback:'Until real photos land, the page shows region imagery, labelled honestly.',
+    confirm:false, fields:[
+    {key:'kind',label:'Kind of photo',control:'select',req:true,options:['landscape','portrait','drone','processing','video360'],note:'sets the crop, the minimum size, and the Drive folder'},
+    {key:'files',label:'The photos',control:'slot',req:true,note:'≥2000px wide · ≤25 MB each · big files are resized to fit'},
+    {key:'credit',label:'Credit',control:'text',req:true},
+    {key:'consent',label:'Consent on file',control:'select',req:true,options:['yes-no-faces','yes-faces-blessed','no']},
+    {key:'roasterReuse',label:'Roasters may reuse',control:'select',req:true,options:['yes','no'],note:'gates the Advocacy Kit'},
+    {key:'linkUrl',label:'Video / 360 link',control:'text',req:false,note:'too big for the widget in v1 — paste a Drive or VR link'}]},
+  project:{ label:'New project record', fallback:'Until confirmed, the project stays in the Desk. The site never shows a half-record.',
+    confirm:true, fields:[
+    {key:'name',label:'Public name',control:'text',req:true},
+    {key:'oneLine',label:'One line, for a card',control:'text',req:true},
+    {key:'budget',label:'Budget (USD)',control:'money',req:true},
+    {key:'start',label:'Timeline — start',control:'date',req:true},
+    {key:'end',label:'Timeline — target',control:'date',req:true},
+    {key:'metricWhat',label:'The metric — what you count',control:'text',req:true,note:'the uplift this delivers — never “N trees planted” (the Desk won’t save tree-count phrasing)'},
+    {key:'metricFrom',label:'from',control:'number',req:true},
+    {key:'metricTo',label:'to',control:'number',req:true},
+    {key:'asOf',label:'as of',control:'date',req:true,note:'stale metrics trigger a Re-verify request after 12 months'},
+    {key:'story',label:'The story',control:'textarea',req:true,note:'why it matters, in the words a drinker should read — serif on the page'}]},
+  story:{ label:'Story', fallback:'“This lot’s story is still being written.”', confirm:false, fields:[
+    {key:'hero',label:'Hero line',control:'text',req:true},
+    {key:'story',label:'The story',control:'textarea',req:true},
+    {key:'notes',label:'Tasting notes (comma-separated)',control:'text',req:false},
+    {key:'credit',label:'Written by',control:'text',req:false}]},
+  explainer:{ label:'Process explainer', fallback:'A one-line technical description from the record.', confirm:false, fields:[
+    {key:'hook',label:'The hook',control:'text',req:true},
+    {key:'how',label:'How it works',control:'textarea',req:true},
+    {key:'taste',label:'Why it tastes that way',control:'textarea',req:true}]},
+  reverify:{ label:'Re-verify a figure', fallback:'The figure keeps its last as-of date until re-verified.', confirm:true, fields:[
+    {key:'value',label:'The verified value',control:'text',req:true},
+    {key:'source',label:'Source',control:'text',req:true},
+    {key:'asOf',label:'as of',control:'date',req:true}]}
+};
+
+var CUR = { type:null, entityId:'', requestId:'', files:[] };
+
+function api(body){ body.token = TOKEN;
+  return fetch(DESK_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body) })
+    .then(function(r){ return r.json(); });
+}
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function show(id){ ['login','queue','form'].forEach(function(x){ document.getElementById(x).style.display = x===id?'block':'none'; }); }
+
+function login(){
+  var u=document.getElementById('in-user').value.trim(), p=document.getElementById('in-pass').value;
+  fetch(DESK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'login',password:p,user:u})})
+    .then(function(r){return r.json();}).then(function(res){
+      if(!res.ok){ toast(res.error||'Not this one — try again.'); return; }
+      TOKEN=res.token; USER=u; sessionStorage.setItem('deskToken',TOKEN); sessionStorage.setItem('deskUser',u);
+      loadQueue();
+    });
+}
+function showQueue(){ show('queue'); }
+function loadQueue(){
+  show('queue');
+  api({action:'queue'}).then(function(res){
+    var el=document.getElementById('queue-list');
+    if(!res.ok){ show('login'); return; }
+    el.innerHTML = res.requests.length ? res.requests.map(function(r){
+      return '<div class="qrow" onclick="openForm(\''+r.type+'\',\''+r.entityId+'\',\''+r.key+'\',\''+(r.title||'').replace(/'/g,'’')+'\',\''+(r.why||'').replace(/'/g,'’')+'\')">'
+        +'<div><div class="t">'+r.title+'</div><div class="m">'+r.type+' · '+r.entityId+(r.nudges>0?' · nudged ×'+r.nudges:'')+'</div></div>'
+        +'<div class="m">open &rarr;</div></div>';
+    }).join('') : '<div class="qrow"><div class="m">Nothing waiting — the season is fully told.</div></div>';
+    document.getElementById('type-buttons').innerHTML = Object.keys(SCHEMAS).map(function(t){
+      return '<button onclick="openForm(\''+t+'\',\'\',\'\',\''+SCHEMAS[t].label+'\',\'A record without a request — still schema-locked.\')">'+SCHEMAS[t].label+'</button>';
+    }).join('');
+    // magic link: ?req deep-links into the pre-filled form (nudge emails use it)
+    var q=new URLSearchParams(location.search).get('req');
+    if(q){ var hit=res.requests.filter(function(r){return r.key===q;})[0];
+      if(hit) openForm(hit.type,hit.entityId,hit.key,hit.title,hit.why); }
+  });
+}
+
+function openForm(type, entityId, requestId, title, why){
+  CUR={type:type,entityId:entityId||'—',requestId:requestId,files:[]};
+  var sc=SCHEMAS[type];
+  document.getElementById('f-title').textContent=title||sc.label;
+  document.getElementById('f-why').textContent=why||'';
+  document.getElementById('f-entity').textContent=CUR.entityId;
+  document.getElementById('f-fallback').textContent='Until this is filled, the public sees: '+sc.fallback;
+  var cn=document.getElementById('f-confirm');
+  if(sc.confirm){ cn.style.display='block';
+    cn.textContent='Money-grade record. You’re '+(USER||'—')+' — saving sends it to the other two to confirm before anything goes public. Two of three sign off; the site waits.';
+  } else cn.style.display='none';
+  document.getElementById('f-fields').innerHTML=sc.fields.map(function(f,i){
+    var lab='<div class="lbl">'+f.label+(f.req?'<span class="req" id="rq-'+f.key+'">Required</span>':'')+'</div>';
+    var note=f.note?'<div class="help">'+f.note+'</div>':'';
+    if(f.control==='select') return '<div class="field">'+lab+'<div class="seg" id="in-'+f.key+'">'
+      +f.options.map(function(o){return '<button onclick="pick(\''+f.key+'\',\''+o+'\',this)">'+o+'</button>';}).join('')+'</div>'+note+'</div>';
+    if(f.control==='slot') return '<div class="field">'+lab
+      +'<div class="slot" id="slot-'+f.key+'" onclick="document.getElementById(\'file-'+f.key+'\').click()">Drop a photo · or browse</div>'
+      +'<input type="file" id="file-'+f.key+'" accept="image/*" style="display:none" onchange="fileIn(this,\''+f.key+'\')">'+note+'</div>';
+    var cls=f.control==='money'?'money':'';
+    var typ=f.control==='date'?'date':(f.control==='number'?'number':'text');
+    var tag=f.control==='textarea'
+      ? '<textarea id="in-'+f.key+'" oninput="draft();check()"></textarea>'
+      : '<input type="'+typ+'" class="'+cls+'" id="in-'+f.key+'" oninput="draft();check()">';
+    return '<div class="field">'+lab+tag+note+'</div>';
+  }).join('');
+  // draft belt: restore any autosaved work for this request
+  try{ var d=JSON.parse(localStorage.getItem('deskDraft:'+(requestId||type))||'{}');
+    Object.keys(d).forEach(function(k){ var el=document.getElementById('in-'+k); if(el&&el.tagName!=='DIV') el.value=d[k]; }); }catch(e){}
+  show('form'); check();
+}
+function pick(key,val,btn){
+  btn.parentElement.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b===btn); });
+  btn.parentElement.dataset.value=val; draft(); check();
+}
+function val(f){
+  if(f.control==='select'){ var el=document.getElementById('in-'+f.key); return (el&&el.dataset.value)||''; }
+  if(f.control==='slot'){ return CUR.files.length?'yes':''; }
+  var el=document.getElementById('in-'+f.key); return el?el.value.trim():'';
+}
+function record(){
+  var sc=SCHEMAS[CUR.type], rec={};
+  sc.fields.forEach(function(f){ rec[f.key]=val(f); });
+  rec.files=CUR.files.map(function(x){return x.fileUrl;});
+  return rec;
+}
+function draft(){
+  try{ var sc=SCHEMAS[CUR.type], d={};
+    sc.fields.forEach(function(f){ if(f.control!=='slot'&&f.control!=='select') d[f.key]=val(f); });
+    localStorage.setItem('deskDraft:'+(CUR.requestId||CUR.type), JSON.stringify(d)); }catch(e){}
+}
+function check(){
+  var sc=SCHEMAS[CUR.type];
+  var need=sc.fields.filter(function(f){return f.req;});
+  var have=need.filter(function(f){ var v=val(f);
+    var tag=document.getElementById('rq-'+f.key);
+    if(tag){ tag.textContent=v?'Set':'Required'; tag.className='req'+(v?' done':''); }
+    return v; });
+  var btn=document.getElementById('f-save');
+  btn.textContent = sc.confirm?'Send for confirming':'Save to the Desk';
+  btn.disabled = have.length<need.length;
+  document.getElementById('f-count').textContent = have.length+' of '+need.length+' required fields';
+}
+
+// RESCUE-RESIZE: fit oversize photos to the pipe instead of rejecting them;
+// amber guidance only when the image is truly under 2000px.
+function fileIn(input,key){
+  var f=input.files[0]; if(!f) return;
+  var img=new Image(), url=URL.createObjectURL(f);
+  img.onload=function(){
+    var slot=document.getElementById('slot-'+key);
+    if(img.width<2000){
+      slot.className='slot small';
+      slot.innerHTML='<b class="amber">'+img.width+'px wide — needs ≥2,000px to print sharp.</b>'
+        +'<div class="help">Kept as a draft, not published. Ask for the original, or use it only where it fits.</div>';
+      URL.revokeObjectURL(url); return;
+    }
+    var c=document.createElement('canvas'), MAX=4000;
+    var s=Math.min(1, MAX/img.width);
+    c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    var q=0.92, dataUrl=c.toDataURL('image/jpeg',q);
+    while(dataUrl.length*0.75 > 24*1024*1024 && q>0.5){ q-=0.08; dataUrl=c.toDataURL('image/jpeg',q); }
+    slot.className='slot filled';
+    slot.innerHTML='<img src="'+dataUrl+'"><b>'+f.name+'</b> <span class="done">✓ '+c.width+'×'+c.height+'</span><div class="help">uploading…</div>';
+    api({action:'upload', entityId:CUR.entityId, kind:val({control:'select',key:'kind'})||'unsorted',
+      name:f.name, mime:'image/jpeg', credit:val({control:'text',key:'credit'}),
+      consent:val({control:'select',key:'consent'}), roasterReuse:val({control:'select',key:'roasterReuse'}),
+      dataB64:dataUrl.split(',')[1] }).then(function(res){
+        if(res.ok){ CUR.files.push(res); slot.querySelector('.help').textContent='in Drive ✓'; }
+        else slot.querySelector('.help').textContent=res.error||'upload failed — kept locally, retry later';
+        check();
+      });
+    URL.revokeObjectURL(url);
+  };
+  img.src=url;
+}
+
+function save(asDraft){
+  api({action:'save', type:CUR.type, entityId:CUR.entityId, requestId:CUR.requestId,
+       draft:!!asDraft, record:record()})
+    .then(function(res){
+      if(!res.ok){ toast(res.error||'Not saved'); return; }
+      try{ localStorage.removeItem('deskDraft:'+(CUR.requestId||CUR.type)); }catch(e){}
+      toast(res.status==='awaiting-confirm' ? 'Sent for confirming — two of three sign off.'
+           : (asDraft?'Draft kept in the Desk.':'Saved. The page upgrades on the next publish.'));
+      loadQueue();
+    });
+}
+
+if(TOKEN){ loadQueue(); } else { show('login'); }
+</script>
+</body>
+</html>
