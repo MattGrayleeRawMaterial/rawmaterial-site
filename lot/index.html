@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koileki Reserve — Raw Material</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!--
+  THE LOT PAGE v1 (R-006 / R-038) · Code, 2026-07-10 · drop 24 GO
+  Reads the RM_SPINE (baked demo season until the real one begins), overlays
+  whatever the Origin Desk has published (desk-latest.json via the live GAS),
+  and renders the two-scale drawn origin map (rmOriginMapSvg, T-list closed).
+  Day-one honesty everywhere (R-054): a missing story says so; a journey
+  stage without a real date never claims one; the price ladder sums to FOB
+  exactly, margin named (R-002 rule). Flip noindex when the season is real.
+-->
+<style>
+  :root{ --ink:#211E1A; --ink2:#52493F; --ink3:#A39A8D; --paper:#F4F1EB; --card:#FFFFFF;
+    --cherry:#B23A2B; --leaf:#4E7A52; --amber:#B07A2E; --slate:#5B6B7A; --line:#E3DCD1;
+    --voice:'Libre Baskerville',Georgia,serif;
+    --work:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,monospace; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--work); font-size:15px; line-height:1.5; }
+  .wrap{ max-width:680px; margin:0 auto; padding:24px 20px 80px; }
+  .mastrow{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:22px; }
+  .mast{ font-family:var(--voice); font-size:16px; font-weight:400; }
+  .mast em{ font-style:normal; color:var(--cherry); }
+  .mastlabel{ font-family:var(--mono); font-size:10px; color:var(--ink3); }
+  .demo{ font-size:12px; color:var(--amber); background:rgba(176,122,46,0.08); border:1px solid rgba(176,122,46,0.25);
+    border-radius:12px; padding:10px 14px; margin-bottom:22px; line-height:1.55; }
+  .lbl{ font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink3); margin:34px 0 10px; }
+  h1{ font-family:var(--voice); font-size:30px; font-weight:400; margin:8px 0 4px; line-height:1.2; }
+  .sub{ font-size:13px; color:var(--ink2); }
+  .idchip{ font-family:var(--mono); font-size:12px; color:var(--ink2); background:#EDE8DE; border-radius:6px; padding:2px 8px; }
+  .score{ font-family:var(--voice); font-size:15px; }
+  .story{ font-family:var(--voice); font-size:17px; line-height:1.75; color:var(--ink); }
+  .waiting{ font-style:italic; color:var(--ink3); font-family:var(--voice); font-size:15px; line-height:1.7; }
+  .mapcard{ background:var(--paper); }
+  .mapcard svg{ width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line); }
+  .mapline{ font-size:13px; color:var(--ink2); line-height:1.55; margin-top:12px; }
+  .stats{ display:flex; gap:34px; margin-top:14px; }
+  .stats .n{ font-family:var(--voice); font-size:24px; }
+  .stats .k{ font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin-top:2px; }
+  .jrow{ display:flex; gap:14px; padding:10px 0; border-bottom:1px solid #EDE8DE; align-items:baseline; }
+  .jrow:last-child{ border-bottom:none; }
+  .jrow .d{ font-family:var(--mono); font-size:12px; color:var(--ink3); width:76px; flex:none; }
+  .jrow .l{ font-family:var(--voice); font-size:16px; }
+  .jrow .m{ font-size:12px; color:var(--ink3); margin-left:auto; text-align:right; }
+  .jrow.ahead .l{ color:var(--ink3); font-style:italic; }
+  .ladder{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:6px 18px; }
+  .lrow{ display:flex; justify-content:space-between; gap:12px; align-items:baseline; padding:11px 0; border-bottom:1px solid #F2EDE4; }
+  .lrow:last-child{ border-bottom:none; }
+  .lrow .k{ font-size:14px; color:var(--ink2); }
+  .lrow .note{ font-size:11px; color:var(--ink3); display:block; }
+  .lrow .v{ font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lrow.total .k,.lrow.total .v{ font-family:var(--voice); font-size:16px; color:var(--ink); }
+  .pct{ font-family:var(--voice); font-size:24px; margin:2px 0 10px; }
+  .pct b{ font-weight:400; color:var(--cherry); }
+  .srcchip{ display:inline-block; font-size:11px; color:var(--slate); background:#F3F5F6; border:1px solid #DBE0E3;
+    border-radius:8px; padding:3px 9px; margin-top:12px; }
+  .mrow{ display:flex; gap:14px; padding:8px 0; border-bottom:1px solid #EDE8DE; align-items:baseline; font-size:14px; }
+  .mrow:last-child{ border-bottom:none; }
+  .mrow .d{ font-family:var(--mono); font-size:12px; color:var(--ink3); width:76px; flex:none; }
+  .mrow .bar{ flex:1; height:4px; background:#EDE8DE; border-radius:2px; overflow:hidden; }
+  .mrow .bar i{ display:block; height:100%; background:var(--amber); border-radius:2px; }
+  .mrow .v{ font-family:var(--mono); font-size:12px; width:52px; text-align:right; }
+  .cup{ display:flex; gap:12px; align-items:baseline; padding:9px 0; border-bottom:1px solid #EDE8DE; }
+  .cup:last-child{ border-bottom:none; }
+  .cup .s{ font-family:var(--voice); font-size:20px; width:64px; flex:none; }
+  .cup .w{ font-size:13px; color:var(--ink2); }
+  .cup .c{ font-size:11px; color:var(--leaf); margin-left:auto; white-space:nowrap; }
+  .kv{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #EDE8DE; font-size:14px; }
+  .kv:last-child{ border-bottom:none; }
+  .kv .k{ color:var(--ink2); } .kv .v{ font-family:var(--mono); font-size:13px; }
+  .foot{ border-top:1px solid var(--line); margin-top:44px; padding-top:18px; font-size:12px; color:var(--ink3);
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .foot a{ color:var(--ink3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mastrow">
+    <div class="mast">raw material<em>,</em></div>
+    <div class="mastlabel">the lot page</div>
+  </div>
+
+  <div class="demo" id="demo-ribbon" style="display:none">A demonstration lot. The 2026 season
+    hasn&rsquo;t bought its first cherry yet — every number below is a worked example flowing
+    through the real system, so you can see what the season will look like when it&rsquo;s true.</div>
+
+  <div id="page"></div>
+
+  <div class="foot">
+    <div>Raw Material Coffee · Mara Mresa Cafe Lda · Timor-Leste</div>
+    <div><a href="../">raw material</a></div>
+  </div>
+</div>
+
+<script>
+var DESK_URL='https://script.google.com/macros/s/AKfycbzGSe9qrJC8RxvtYdzhgBjqQGVOyNqyuzVSsgEcWI0r_1b1QLSAOCLJySm2FDJPbk16dg/exec';
+var SPINE=null, DESK={};
+
+// The two-scale drawn origin map (R-038, T-list closed) — same function as
+// v96's rmOriginMapSvg; the terrain never orbits the subject.
+function rmOriginMapSvg(om,nation,W,H,caption){
+  if(!om)return '';
+  W=W||640;H=H||440;
+  const PAD=56, INK='#211E1A', INK3='#A39A8D', CHERRY='#B23A2B', LINE='#E3DCD1';
+  const pts=om.mode==='zone'?om.ring.map(p=>({lng:p[0],lat:p[1]})):[{lng:om.center.lng,lat:om.center.lat}];
+  let minLng=Math.min(...pts.map(p=>p.lng)),maxLng=Math.max(...pts.map(p=>p.lng));
+  let minLat=Math.min(...pts.map(p=>p.lat)),maxLat=Math.max(...pts.map(p=>p.lat));
+  if(om.mode==='forming'){const dLat=(om.radiusM||1200)/111320,dLng=dLat/Math.cos(om.center.lat*Math.PI/180);
+    minLng-=dLng;maxLng+=dLng;minLat-=dLat;maxLat+=dLat;}
+  const spanLng=(maxLng-minLng)||0.01, spanLat=(maxLat-minLat)||0.01;
+  const grow=1.2; minLng-=spanLng*grow;maxLng+=spanLng*grow;minLat-=spanLat*grow;maxLat+=spanLat*grow;
+  const sx=v=>PAD+((v-minLng)/(maxLng-minLng))*(W-2*PAD);
+  const sy=v=>PAD+((maxLat-v)/(maxLat-minLat))*(H-2*PAD);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">';
+  s+='<rect width="'+W+'" height="'+H+'" fill="#F4F1EB"/>';
+  for(let i=1;i<6;i++){const gx=i*W/6,gy=i*H/6;
+    s+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" stroke="'+LINE+'" stroke-width="1"/>';
+    s+='<line x1="0" y1="'+gy+'" x2="'+W+'" y2="'+gy+'" stroke="'+LINE+'" stroke-width="1"/>';}
+  const ccx=sx(om.center.lng),ccy=sy(om.center.lat);
+  [0.5,0.72,0.95].forEach(function(k){const rw=(W-2*PAD)*k;
+    s+='<ellipse cx="'+(W*0.86)+'" cy="'+(H*0.14)+'" rx="'+rw+'" ry="'+(rw*0.55)+'" fill="none" stroke="#C4B9A8" stroke-width="1.25" opacity="0.55"/>';});
+  [0.4,0.62].forEach(function(k){const rw=(W-2*PAD)*k;
+    s+='<ellipse cx="'+(W*0.10)+'" cy="'+(H*0.92)+'" rx="'+rw+'" ry="'+(rw*0.5)+'" fill="none" stroke="#C4B9A8" stroke-width="1.25" opacity="0.55"/>';});
+  if(om.mode==='zone'){
+    const d='M'+om.ring.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' L')+' Z';
+    s+='<path d="'+d+'" fill="rgba(178,58,43,0.08)" stroke="'+CHERRY+'" stroke-width="1.75" stroke-linejoin="round"/>';
+  }else{
+    const rpx=((om.radiusM||1200)/111320)/(maxLat-minLat)*(H-2*PAD);
+    s+='<circle cx="'+ccx+'" cy="'+ccy+'" r="'+rpx.toFixed(1)+'" fill="rgba(178,58,43,0.05)" stroke="'+CHERRY+'" stroke-width="1.5" stroke-dasharray="6 5"/>';
+  }
+  (om.villages||[]).forEach(function(v){const vx=sx(v.lng),vy=sy(v.lat);
+    s+='<circle cx="'+vx+'" cy="'+vy+'" r="3.2" fill="'+INK+'"/>'
+      +'<text x="'+(vx+7)+'" y="'+(vy+4)+'" font-size="13" fill="'+INK+'">'+v.name+'</text>';});
+  const kmPx=(2/111.32/(maxLat-minLat))*(H-2*PAD);
+  s+='<line x1="'+PAD+'" y1="'+(H-26)+'" x2="'+(PAD+kmPx)+'" y2="'+(H-26)+'" stroke="'+INK3+'" stroke-width="1.5"/>'
+    +'<line x1="'+PAD+'" y1="'+(H-31)+'" x2="'+PAD+'" y2="'+(H-21)+'" stroke="'+INK3+'" stroke-width="1.5"/>'
+    +'<line x1="'+(PAD+kmPx)+'" y1="'+(H-31)+'" x2="'+(PAD+kmPx)+'" y2="'+(H-21)+'" stroke="'+INK3+'" stroke-width="1.5"/>'
+    +'<text x="'+(PAD+kmPx+8)+'" y="'+(H-22)+'" font-size="11" fill="'+INK3+'" font-family="ui-monospace,Menlo,monospace">2 km</text>'
+    +'<text x="'+(W-PAD)+'" y="'+(PAD-30)+'" font-size="13" fill="'+INK3+'" text-anchor="middle">N</text>'
+    +'<line x1="'+(W-PAD)+'" y1="'+(PAD-24)+'" x2="'+(W-PAD)+'" y2="'+(PAD-4)+'" stroke="'+INK3+'" stroke-width="1.5"/>'
+    +'<path d="M'+(W-PAD-4)+' '+(PAD-18)+' L'+(W-PAD)+' '+(PAD-26)+' L'+(W-PAD+4)+' '+(PAD-18)+'" fill="none" stroke="'+INK3+'" stroke-width="1.5"/>';
+  if(nation&&nation.length){
+    const iw=170,ih=92,ix=W-iw-16,iy=H-ih-16;
+    const nLng=nation.map(p=>p[0]),nLat=nation.map(p=>p[1]);
+    const nMinX=Math.min(...nLng),nMaxX=Math.max(...nLng),nMinY=Math.min(...nLat),nMaxY=Math.max(...nLat);
+    const nsx=v=>ix+10+((v-nMinX)/(nMaxX-nMinX))*(iw-20);
+    const nsy=v=>iy+12+((nMaxY-v)/(nMaxY-nMinY))*(ih-30);
+    s+='<rect x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'" rx="8" fill="#FFFFFF" stroke="'+LINE+'"/>';
+    s+='<path d="M'+nation.map(p=>nsx(p[0]).toFixed(1)+','+nsy(p[1]).toFixed(1)).join(' L')+' Z" fill="#EDE7DC" stroke="#C4B9A8" stroke-width="1"/>';
+    const zx=nsx(om.center.lng),zy=nsy(om.center.lat);
+    s+='<rect x="'+(zx-8)+'" y="'+(zy-8)+'" width="16" height="16" fill="none" stroke="'+INK3+'" stroke-width="1" stroke-dasharray="3 3"/>';
+    s+='<circle cx="'+zx+'" cy="'+zy+'" r="3" fill="'+CHERRY+'"/>';
+    s+='<text x="'+(ix+iw/2)+'" y="'+(iy+ih-7)+'" font-size="11" fill="#6E665C" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">'+(caption||'Timor-Leste')+'</text>';
+  }
+  s+='</svg>';
+  return s;
+}
+
+function money(n){ return n==null?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDay(iso){ if(!iso)return ''; var d=new Date(iso); if(isNaN(d))return '';
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
+function listAnd(a){ return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function deskFor(type, ids){
+  var rows=(DESK.content&&DESK.content[type])||[];
+  return rows.filter(function(r){ return ids.indexOf(String(r._entityId))>=0; })[0]||null;
+}
+
+function render(){
+  var lots=SPINE.lots, key=new URLSearchParams(location.search).get('lot');
+  var ids=Object.keys(lots);
+  var lot=lots[key]||Object.values(lots).filter(function(l){return l.microlot===key;})[0]||lots[ids[0]];
+  if(!lot){ document.getElementById('page').innerHTML='<div class="waiting">No lot to show yet.</div>'; return; }
+  if((SPINE._note||'').toLowerCase().indexOf('demo')>=0) document.getElementById('demo-ribbon').style.display='block';
+  document.title=(lot.headline||lot.microlot)+' — Raw Material';
+  var f=lot.fixed||{}, se=lot.season||{}, pl=lot.priceLine||{}, om=lot.originMap, cw=lot.crowd||{};
+  var h='';
+
+  // hero
+  h+='<div><span class="idchip">'+(lot.microlot||lot.id)+'</span>'
+    +(se.cupScore?' <span class="score">'+se.cupScore+'</span>':'')+'</div>';
+  h+='<h1>'+(lot.headline||lot.microlot)+'</h1>';
+  h+='<div class="sub">'+[se.process,(f.place&&f.place.municipality)?f.place.municipality+', '+f.place.country:'',f.place&&f.place.altitude].filter(Boolean).join(' · ')+'</div>';
+
+  // the story — the Desk's payoff; honest while it waits
+  var story=deskFor('story',[lot.id,lot.microlot,lot.headline]);
+  h+='<div class="lbl">The story</div>';
+  h+= story ? '<div class="story">'+(story.hero?'<div style="font-size:20px;margin-bottom:10px">'+story.hero+'</div>':'')+story.story
+        +(story.credit?'<div class="sub" style="margin-top:10px">— '+story.credit+'</div>':'')+'</div>'
+     : '<div class="waiting">This lot&rsquo;s story is still being written. The numbers below are already true.</div>';
+
+  // where it grew — the drawn map, never a family's door
+  if(om){
+    h+='<div class="lbl">Where it grew</div><div class="mapcard">';
+    h+=rmOriginMapSvg(om, (SPINE.geo&&SPINE.geo.nationOutline)||[], 640, 440,
+        ((f.place&&f.place.municipality)||'')+' · '+((f.place&&f.place.country)||'Timor-Leste'));
+    var vnames=(om.villages||[]).map(function(v){return v.name;});
+    h+='<div class="mapline">Drawn from '+om.families+' families&rsquo; delivery points across '
+      +listAnd(vnames)+(om.moreVillages?' and '+om.moreVillages+' more':'')
+      +' — we show the hillside they share, never a family&rsquo;s door.</div>';
+    h+='<div class="stats">'
+      +'<div><div class="n">'+om.families+'</div><div class="k">families</div></div>'
+      +'<div><div class="n">'+(om.villages||[]).length+'</div><div class="k">villages</div></div>'
+      +(om.areaKm2?'<div><div class="n">~'+om.areaKm2+' km²</div><div class="k">collection zone</div></div>':'')
+      +'</div></div>';
+  }
+
+  // the journey — a stage without a real date never claims one
+  if((lot.journey||[]).length){
+    h+='<div class="lbl">The journey</div>';
+    lot.journey.forEach(function(j){
+      h+= j.at
+        ? '<div class="jrow"><div class="d">'+fmtDay(j.at)+'</div><div class="l">'+j.label+'</div><div class="m">'+(j.meta||j.place||'')+'</div></div>'
+        : '<div class="jrow ahead"><div class="d">—</div><div class="l">'+j.label+' — still ahead</div></div>';
+    });
+  }
+
+  // drying — calendar days, measured moisture
+  if((lot.moistureLog||[]).length){
+    h+='<div class="lbl">Drying'+(se.harvestWindow?' · harvested '+se.harvestWindow:'')+'</div>';
+    lot.moistureLog.forEach(function(m){
+      h+='<div class="mrow"><div class="d">day '+m.day+'</div>'
+        +'<div class="bar"><i style="width:'+Math.min(100,m.pct*2)+'%"></i></div>'
+        +'<div class="v">'+m.pct+'%</div></div>';
+    });
+  }
+
+  // the cup
+  if((lot.cuppings||[]).length){
+    h+='<div class="lbl">The cup</div>';
+    lot.cuppings.forEach(function(c){
+      h+='<div class="cup"><div class="s">'+c.score+'</div>'
+        +'<div class="w">'+c.who+' ('+c.org+') · '+c.std+' · '+(c.where||'')+'</div>'
+        +(c.calibration?'<div class="c">calibration</div>':'')+'</div>';
+    });
+  }
+
+  // the process word — written once at the Desk, reused forever
+  var proc=(se.process||'').toLowerCase();
+  var exp=proc?deskFor('explainer',[proc,se.process]):null;
+  if(se.process){
+    h+='<div class="lbl">What &ldquo;'+se.process+'&rdquo; means</div>';
+    h+= exp ? '<div class="story" style="font-size:15px">'+(exp.hook?'<b style="font-weight:400">'+exp.hook+'</b> ':'')+exp.how
+          +(exp.taste?' '+exp.taste:'')+'</div>'
+      : '<div class="waiting">The &ldquo;'+se.process+'&rdquo; explainer is still being written at the Desk.</div>';
+  }
+
+  // the price, openly — the ladder sums to FOB exactly; margin named
+  if(pl.fobPerKg){
+    h+='<div class="lbl">The price, openly</div>';
+    if(pl.pctToOrigin) h+='<div class="pct"><b>'+pl.pctToOrigin+'%</b> of the export price stays at origin.</div>';
+    h+='<div class="ladder">';
+    h+='<div class="lrow"><div class="k">Paid to farmers'
+      +(pl.farmGateCherryPerKg?'<span class="note">'+money(pl.farmGateCherryPerKg)+'/kg cherry at the gate, expressed per kg of green</span>':'')
+      +'</div><div class="v">'+money(pl.farmGateGreenEqPerKg)+'</div></div>';
+    h+='<div class="lrow"><div class="k">Community projects</div><div class="v">'+money(pl.projectsPerKg)+'</div></div>';
+    h+='<div class="lrow"><div class="k">Milling, drying, people<span class="note">the season&rsquo;s operating cost</span></div><div class="v">'+money(pl.opsPerKg)+'</div></div>';
+    h+='<div class="lrow"><div class="k">Export &amp; logistics</div><div class="v">'+money(pl.exportPerKg)+'</div></div>';
+    if(pl.marginPerKg!=null) h+='<div class="lrow"><div class="k">'+(pl.marginPerKg>=0?'Held by Raw Material':'Absorbed by Raw Material')+'</div><div class="v">'+money(Math.abs(pl.marginPerKg))+'</div></div>';
+    h+='<div class="lrow total"><div class="k">Export price (FOB), per kg</div><div class="v">'+money(pl.fobPerKg)+'</div></div>';
+    h+='</div>';
+    h+='<div class="srcchip">'+(pl.costSource==='ledger'?'from the season&rsquo;s cost ledger':'estimated — the ledger firms this up as the season runs')+'</div>';
+  }
+
+  // availability + assurance
+  var av=se.availability||{};
+  h+='<div class="lbl">This lot</div>';
+  if(av.volumeLabel) h+='<div class="kv"><div class="k">Volume</div><div class="v">'+av.volumeLabel+(av.bags?' · '+av.bags+' bags':'')+'</div></div>';
+  if(av.status) h+='<div class="kv"><div class="k">Status</div><div class="v">'+av.status+'</div></div>';
+  if(lot.eudr) h+='<div class="kv"><div class="k">Deforestation</div><div class="v">'+lot.eudr.risk+' risk · '+lot.eudr.plotsScreened+' plots screened</div></div>';
+  if(cw.deliveries) h+='<div class="kv"><div class="k">Built from</div><div class="v">'+cw.deliveries+' deliveries · '+cw.days+' days</div></div>';
+  if(lot.impact&&lot.impact.line) h+='<div class="kv"><div class="k">Impact</div><div class="v" style="font-family:var(--voice);font-size:14px">'+lot.impact.line+'</div></div>';
+
+  document.getElementById('page').innerHTML=h;
+}
+
+// the spine: a sibling spine.json wins (the season's real export lands there);
+// the baked demo carries the page until then.
+fetch('spine.json',{cache:'no-store'}).then(function(r){ if(!r.ok)throw 0; return r.json(); })
+  .catch(function(){ return BAKED; })
+  .then(function(sp){ SPINE=sp; render();
+    return fetch(DESK_URL+'?action=published').then(function(r){return r.json();}).catch(function(){return {};}); })
+  .then(function(pub){ if(pub&&pub.content){ DESK=pub; render(); } });
+
+var BAKED={"_note":"Schema-current fixture exported from v94's real buildSpine() over a DEMO season (Code, 2026-07-10). The operation is pre-season \u2014 no real records exist yet anywhere (Matt, 07-10); this replaces the stale v84 fixtures and closes R-002's re-export ask without pretending data is real. Every field Design asked for is present: priceLine.costSource, explicit namesPublic, calendar moistureLog.day, season.harvestWindow, journey with real `at` on every completed stage, originMap (R-038 zone mode, Chaikin ring, >=2-family village centroids), and geo.nationOutline. Drop-24 update: the price ladder now SUMS TO FOB EXACTLY by construction -- v96 spinePriceLine emits marginPerKg as the derived remainder over the rounded parts (named, never hidden; may go negative in a bad season and the page shows that honestly). 5.75+0.84+1.51+0.42+0.28 = 8.80.","org":{"name":"Raw Material Coffee","country":"Timor-Leste","exporter":"Mara Mresa Cafe Lda"},"season":{"year":2026,"harvest":"","container":"","containerKg":19200,"thresholdPct":60,"ring":{"asOf":"2026-07-09","months":[{"m":"Jan","kg":0},{"m":"Feb","kg":0},{"m":"Mar","kg":0},{"m":"Apr","kg":0},{"m":"May","kg":0},{"m":"Jun","kg":810},{"m":"Jul","kg":0},{"m":"Aug","kg":0},{"m":"Sep","kg":0},{"m":"Oct","kg":0},{"m":"Nov","kg":0},{"m":"Dec","kg":0}],"prevMonths":[{"m":"Jan","kg":0},{"m":"Feb","kg":0},{"m":"Mar","kg":0},{"m":"Apr","kg":0},{"m":"May","kg":0},{"m":"Jun","kg":0},{"m":"Jul","kg":0},{"m":"Aug","kg":0},{"m":"Sep","kg":0},{"m":"Oct","kg":0},{"m":"Nov","kg":0},{"m":"Dec","kg":0}],"targetKg":57600}},"lots":{"LDM1":{"id":"LDM1","microlot":"TL261","headline":"Koileki Reserve","fixed":{"place":{"village":"Lauana","suco":"","municipality":"Ermera","country":"Timor-Leste","altitude":"1340-1540 m","lat":null,"lng":null,"aspect":"","soil":"","shade":""},"varieties":[],"families":6,"hectares":0,"people":[],"namesPublic":false},"season":{"process":"Washed","drying":"","ferment":"","screen":"","moisture":null,"density":null,"harvestWindow":"12 Jun \u2013 18 Jun","cupScore":89.5,"call":"reserve","descriptor":"","notes":[],"attributes":[],"cupper":"Marta","mill":"Koileki","dryStation":"Railaco","availability":{"volumeKg":96,"volumeLabel":"96 kg green","priceFob":8.8,"bags":2,"status":"exported"}},"samples":[],"media":[],"impact":{"line":"75% of FOB stays at origin","projects":[]},"eudr":{"risk":"low","forestCleared":false,"basis":"Timor-Leste low-risk + per-plot geolocation held for the DDS","plotsScreened":6,"plotsCleared":0,"statementId":""},"journey":[{"key":"harvest","label":"Harvested","at":"2026-06-12","place":"Koileki","meta":"Koileki","body":""},{"key":"mill","label":"Milled","at":"2026-06-18","place":"Koileki","meta":"Koileki","body":""},{"key":"railaco","label":"Dry mill (Railaco)","at":"2026-06-30","place":"Railaco","meta":"96kg green","body":""},{"key":"export","label":"Exported","at":"2026-07-06","place":"Dili","meta":"","body":""}],"docs":[],"crowd":{"deliveries":12,"families":6,"days":7,"plotsScreened":6,"plotsCleared":0,"villageRollup":[{"name":"Lauana","families":2,"kg":350},{"name":"Eraulo","families":2,"kg":270},{"name":"Koileki","families":2,"kg":190}],"altitudeM":{"min":1340,"max":1540},"cascade":[{"date":"2026-06-12","kg":125,"count":2},{"date":"2026-06-13","kg":145,"count":2},{"date":"2026-06-14","kg":60,"count":1},{"date":"2026-06-15","kg":115,"count":2},{"date":"2026-06-16","kg":135,"count":2},{"date":"2026-06-17","kg":155,"count":2},{"date":"2026-06-18","kg":75,"count":1}]},"boundary":null,"originMap":{"mode":"zone","families":6,"villages":[{"name":"Koileki","families":2,"lat":-8.722,"lng":125.353},{"name":"Eraulo","families":2,"lat":-8.733,"lng":125.355},{"name":"Lauana","families":2,"lat":-8.725,"lng":125.3415}],"moreVillages":0,"ring":[[125.33901,-8.72381],[125.33971,-8.72566],[125.34074,-8.72759],[125.34209,-8.72962],[125.34377,-8.73173],[125.34577,-8.73393],[125.34817,-8.73524],[125.35096,-8.73567],[125.35415,-8.7352],[125.35774,-8.73385],[125.36011,-8.73229],[125.36128,-8.73052],[125.36123,-8.72855],[125.35997,-8.72637],[125.35853,-8.72441],[125.35689,-8.72265],[125.35507,-8.7211],[125.35307,-8.71976],[125.35081,-8.71896],[125.34829,-8.7187],[125.34552,-8.71899],[125.34249,-8.71981],[125.34039,-8.72088],[125.33923,-8.72222],[125.33901,-8.72381]],"areaKm2":3.3,"center":{"lat":-8.72667,"lng":125.34983},"altitudeM":{"min":1340,"max":1540},"nation":"TL"},"moistureLog":[{"day":1,"pct":42,"at":"2026-06-18"},{"day":4,"pct":27.5,"at":"2026-06-21"},{"day":9,"pct":12.8,"at":"2026-06-26"}],"cuppings":[{"std":"CVA","score":89.5,"who":"Marta","org":"RM","where":"Railaco table","at":"2026-07-01","calibration":true},{"std":"CVA","score":90.81,"who":"Naoki","org":"guest","where":"Railaco table","at":"2026-07-01","calibration":false}],"priceLine":{"farmGateCherryPerKg":0.83,"farmGateGreenEqPerKg":5.75,"projectsPerKg":0.84,"opsPerKg":1.51,"exportPerKg":0.42,"marginPerKg":0.28,"fobPerKg":8.8,"currency":"USD","costSource":"ledger","pctToOrigin":75},"experiment":null,"consent":{"namesPublic":false}}},"geo":{"nationOutline":[[124.04,-9.34],[124.36,-9.2],[124.95,-9.19],[125.09,-9.41],[125.31,-9.45],[125.65,-9.45],[126.05,-9.35],[126.42,-9.1],[126.97,-8.94],[127.31,-8.49],[127.05,-8.32],[126.55,-8.4],[126.02,-8.47],[125.6,-8.55],[125.2,-8.63],[124.8,-8.75],[124.42,-8.98],[124.18,-9.16],[124.04,-9.34]],"nation":"Timor-Leste"},"generatedAt":"2026-07-09T23:24:58.966Z","spineVersion":2};
+</script>
+</body>
+</html>
