@@ -6,11 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <!--
-  THE ORIGIN DESK v1 front (R-014) · Code, 2026-07-09
+  THE ORIGIN DESK v1 front (R-014) · Code, 2026-07-09 · HOME added 07-10 (drop 24)
   Built against Design's `Origin Desk Forms (v1).dc.html`: the forced-form
   shell, the control kit, the calm-pass colour law, on TYPE_LADDER_v1 values
   (R-061) from day one. Point DESK_URL at the deployed RM_Desk_AppsScript.gs.
   Hosts anywhere static (GitHub Pages / desk.rawmaterial.coffee, R-039).
+  THE HOME (drop 24): the season's asks as a calm list — oldest first, nudges
+  never re-order; the draft belt surfaces here (dashed row, italic serif,
+  the home's one cherry act = resume); five start cards replace the bare
+  type-buttons; opening night (zero asks) is a first-class state (R-054).
 
   Quiet touches beyond the spec (flagged to Design in the reply):
   - RESCUE-RESIZE: an over-25MB photo is downscaled in-canvas to fit the pipe
@@ -48,7 +52,7 @@
   .amber{ color:var(--amber); }
   .idchip{ font-family:var(--mono); font-size:12px; color:var(--ink2); background:#F1ECE3; border-radius:6px; padding:2px 8px; }
   .seg{ display:flex; flex-wrap:wrap; gap:8px; }
-  .seg button{ padding:9px 14px; font:400 13px var(--work); border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink2); cursor:pointer; }
+  .seg button{ padding:9px 14px; font:400 13px var(--work); border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink2); cursor:pointer; white-space:nowrap; }
   .seg button.on{ border-color:var(--cherry); background:var(--cherry); color:#fff; }
   .slot{ border:1.5px dashed var(--line); border-radius:14px; padding:22px; text-align:center; color:var(--ink3); cursor:pointer; }
   .slot.filled{ border-style:solid; border-color:var(--leaf); color:var(--ink2); text-align:left; }
@@ -60,10 +64,30 @@
   .count{ font-size:12px; color:var(--ink3); text-align:center; margin:8px 0; }
   .fallback{ font-size:12px; color:var(--ink3); font-style:italic; border-top:1px solid var(--line); padding-top:10px; margin-top:6px; }
   .confirmnote{ font-size:12px; color:var(--slate); background:#F3F5F6; border:1px solid #DBE0E3; border-radius:12px; padding:10px 12px; margin:12px 0; }
-  .qrow{ display:flex; justify-content:space-between; gap:10px; align-items:center; background:var(--card);
-    border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; cursor:pointer; }
-  .qrow .t{ font-family:var(--voice); font-size:16px; }
-  .qrow .m{ font-size:12px; color:var(--ink3); }
+  /* THE HOME (drop 24) */
+  .mastrow{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:4px; }
+  .mastlabel{ font-family:var(--mono); font-size:10px; color:var(--ink3); }
+  .homesheet{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:0 0 22px; margin-bottom:14px; }
+  .lede{ font-family:var(--voice); font-size:24px; font-weight:400; line-height:1.3; }
+  .draftrow{ margin:18px 24px 2px; background:#FBF9F4; border:1px dashed #C4B9A8; border-radius:14px;
+    padding:12px 16px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .draftrow .t{ font:italic 400 15px/1.35 var(--voice); color:var(--ink2); }
+  .draftrow .go{ margin-left:auto; font-size:13px; color:var(--cherry); white-space:nowrap; cursor:pointer; }
+  .ask{ display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center; padding:16px 0; cursor:pointer; }
+  .ask+.ask{ border-top:1px solid #F2EDE4; }
+  .ask:hover{ background:#FBF9F4; }
+  .ask .t{ font:400 18px/1.35 var(--voice); margin-top:8px; }
+  .ask .why{ font-size:13px; color:#6E665C; line-height:1.6; margin-top:4px; }
+  .ask .nudged{ font-size:11px; color:var(--amber); margin-top:7px; }
+  .ask .grade{ font-size:11px; color:var(--slate); margin-top:7px; }
+  .ask .go{ font-size:13px; color:var(--ink3); white-space:nowrap; }
+  .startgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .startcard{ border:1px solid #EFE9DF; border-radius:12px; padding:12px 14px; cursor:pointer; }
+  .startcard:hover{ border-color:var(--cherry); }
+  .startcard .n{ font:400 15px/1.2 var(--voice); }
+  .homefoot{ border-top:1px solid #EDE8DE; margin-top:22px; padding:16px 24px 0; display:flex;
+    justify-content:space-between; align-items:baseline; gap:12px; }
+  .homefoot a{ color:var(--ink3); text-decoration:none; }
   .back{ background:none; border:none; color:var(--ink3); font:400 13px var(--work); cursor:pointer; padding:0; margin-bottom:12px; }
   .toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper);
     font-size:13px; padding:10px 18px; border-radius:999px; opacity:0; transition:opacity .3s; pointer-events:none; }
@@ -72,7 +96,16 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="mast">the origin desk<em>,</em></div>
+  <div class="mastrow">
+    <div style="display:flex; align-items:baseline; gap:12px;">
+      <div class="mast" style="margin:0">The Origin Desk<em>,</em></div>
+      <div class="mastlabel" id="mast-label" style="display:none"></div>
+    </div>
+    <div id="mast-user" style="display:none; align-items:baseline; gap:10px;">
+      <div style="font:400 14px/1 var(--voice);" id="mast-name"></div>
+      <div class="help" style="margin:0; cursor:pointer;" onclick="signOut()">sign out</div>
+    </div>
+  </div>
 
   <!-- login -->
   <div id="login">
@@ -85,14 +118,8 @@
     </div>
   </div>
 
-  <!-- the queue: what the season is asking for -->
-  <div id="queue" style="display:none">
-    <h1>What the season is asking for</h1>
-    <div class="sub">Requests are generated by rule, never memory — the spine diffs on every push.</div>
-    <div id="queue-list"></div>
-    <div class="lbl">Records without a request</div>
-    <div class="seg" id="type-buttons"></div>
-  </div>
+  <!-- THE HOME: the season's asks as a calm list (drop 24) -->
+  <div id="queue" style="display:none"></div>
 
   <!-- the form (one shell, every schema) -->
   <div id="form" style="display:none">
@@ -101,7 +128,7 @@
     <div class="sub" id="f-why"></div>
     <div class="sheet">
       <div class="field"><div class="lbl" style="margin-top:0">Goes with</div>
-        <span class="idchip" id="f-entity"></span> <span class="help">locked · from the request</span></div>
+        <span class="idchip" id="f-entity"></span> <span class="help" id="f-goeswith">locked · from the request</span></div>
       <div id="f-fields"></div>
       <div class="confirmnote" id="f-confirm" style="display:none"></div>
       <div class="count" id="f-count"></div>
@@ -170,7 +197,15 @@ function api(body){ body.token = TOKEN;
 }
 function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
   setTimeout(function(){ t.classList.remove('show'); }, 2600); }
-function show(id){ ['login','queue','form'].forEach(function(x){ document.getElementById(x).style.display = x===id?'block':'none'; }); }
+function show(id){ ['login','queue','form'].forEach(function(x){ document.getElementById(x).style.display = x===id?'block':'none'; });
+  var lab=document.getElementById('mast-label'), mu=document.getElementById('mast-user');
+  lab.style.display = id==='login'?'none':'block';
+  if(id==='queue') lab.textContent='the queue';
+  mu.style.display = id==='login'?'none':'flex';
+  document.getElementById('mast-name').textContent=USER||'';
+}
+function signOut(){ TOKEN=''; USER='';
+  sessionStorage.removeItem('deskToken'); sessionStorage.removeItem('deskUser'); show('login'); }
 
 function login(){
   var u=document.getElementById('in-user').value.trim(), p=document.getElementById('in-pass').value;
@@ -182,19 +217,95 @@ function login(){
     });
 }
 function showQueue(){ show('queue'); }
+
+// THE HOME (drop 24): the season's asks as a calm list.
+var TYPE_WORD={media:'Media',story:'Story',explainer:'Explainer',project:'Project',reverify:'Re-verify'};
+var START_CARDS=[
+  ['media','Media','photos, into the Drive taxonomy'],
+  ['story','Story','a lot or a village, in the site’s voice'],
+  ['explainer','Explainer','a process, written once, reused forever'],
+  ['project','Project','funder-grade: budget · metric · story'],
+  ['reverify','Re-verify','refresh a public figure’s as-of date']];
+var NUM_WORD=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+function fmtDay(iso){ var d=new Date(iso); if(isNaN(d)) return '';
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
+function q1(s){ return String(s==null?'':s).replace(/'/g,'’'); }
+
+function homeDrafts(reqs){
+  var out=[];
+  for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i);
+    if(!k||k.indexOf('deskDraft:')!==0) continue;
+    try{
+      var d=JSON.parse(localStorage.getItem(k)||'{}'), m=d.__meta, id=k.slice(10);
+      if(!m){ // legacy drafts: resolve by schema type or an open request key
+        if(SCHEMAS[id]) m={type:id,entityId:'',requestId:'',title:SCHEMAS[id].label,why:''};
+        else{ var hit=reqs.filter(function(r){return r.key===id;})[0];
+          if(hit) m={type:hit.type,entityId:hit.entityId,requestId:hit.key,title:hit.title,why:hit.why}; }
+      }
+      if(m&&m.type&&SCHEMAS[m.type]) out.push(m);
+    }catch(e){}
+  }
+  return out;
+}
+function renderHome(reqs){
+  var open=reqs.slice().sort(function(a,b){ return String(a.created).localeCompare(String(b.created)); });
+  var drafts=homeDrafts(open), n=open.length, h='';
+  h+='<div class="homesheet">';
+  // lede — the one honest number; opening night is a first-class state (R-054)
+  h+='<div style="padding:26px 24px 0;">';
+  if(n===0){
+    h+='<div class="lede">Nothing is waiting.</div>'
+      +'<div style="font-size:13px;color:#6E665C;line-height:1.65;margin-top:9px;">The season hasn’t bought its first cherry yet. When Matak publishes, the Desk reads the season and writes its own asks — a village without photos, an exported lot without its story, a process no drinker has met, a figure past its as-of date. They land here; nobody has to remember.</div>';
+  }else{
+    h+='<div class="lede">'+(n===1?'One ask is waiting.':(NUM_WORD[n]||n)+' asks are waiting.')+'</div>'
+      +'<div class="help" style="margin-top:7px;">The Desk writes them itself from each publish; an ask closes on its own the moment its record saves.</div>';
+  }
+  h+='</div>';
+  // the draft belt — dashed row, italic serif, the home's one cherry act
+  drafts.forEach(function(m){
+    h+='<div class="draftrow"><div class="req" style="margin-left:0">Draft</div>'
+      +'<div class="t">'+m.title+'</div>'
+      +'<div class="help" style="margin-top:0">'+(TYPE_WORD[m.type]||m.type).toLowerCase()+' · saved on this device</div>'
+      +'<div class="go" onclick="openForm(\''+m.type+'\',\''+q1(m.entityId)+'\',\''+q1(m.requestId)+'\',\''+q1(m.title)+'\',\''+q1(m.why)+'\')">resume →</div></div>';
+  });
+  // the asks — oldest first, always; nudges never re-order the list
+  if(n>0){
+    h+='<div style="padding:10px 24px 0;"><div class="lbl" style="margin:12px 0 0;">The asks — oldest first</div>';
+    open.forEach(function(r){
+      var grade = SCHEMAS[r.type]&&SCHEMAS[r.type].confirm
+        ? '<div class="grade">money-grade — two of three sign off</div>'
+        : (r.nudges>0 ? '<div class="nudged">nudged ×'+r.nudges+'</div>' : '');
+      h+='<div class="ask" onclick="openForm(\''+r.type+'\',\''+q1(r.entityId)+'\',\''+q1(r.key)+'\',\''+q1(r.title)+'\',\''+q1(r.why)+'\')">'
+        +'<div><div style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;">'
+        +'<div class="req" style="margin-left:0">'+(TYPE_WORD[r.type]||r.type)+'</div>'
+        +'<div class="idchip">'+r.entityId+'</div>'
+        +'<div class="help" style="margin-top:0">asked '+fmtDay(r.created)+'</div></div>'
+        +'<div class="t">'+r.title+'</div>'
+        +'<div class="why">'+(r.why||'')+'</div>'+grade+'</div>'
+        +'<div class="go">open →</div></div>';
+    });
+    h+='</div>';
+  }
+  // start without being asked — five quiet cards, same schemas, same gate
+  h+='<div style="padding:6px 24px 0;"><div class="lbl" style="margin:14px 0 10px;">Start without being asked</div><div class="startgrid">';
+  START_CARDS.forEach(function(c){
+    h+='<div class="startcard" onclick="openForm(\''+c[0]+'\',\'\',\'\',\''+q1(SCHEMAS[c[0]].label)+'\',\'\')">'
+      +'<div class="n">'+c[1]+'</div><div class="help" style="margin-top:3px;">'+c[2]+'</div></div>';
+  });
+  h+='</div><div class="help" style="margin-top:9px;">'
+    +(n===0?'The Desk opens before the season does — records can start before anything asks.'
+           :'Same schemas, same gate — a record without a request is still forced-form.')
+    +'</div></div>';
+  h+='<div class="homefoot"><div class="help" style="margin-top:0">Every save is signed to you and audited.</div>'
+    +'<div class="help" style="margin-top:0;white-space:nowrap;"><a href="../">the live site →</a></div></div>';
+  h+='</div>';
+  document.getElementById('queue').innerHTML=h;
+}
 function loadQueue(){
   show('queue');
   api({action:'queue'}).then(function(res){
-    var el=document.getElementById('queue-list');
     if(!res.ok){ show('login'); return; }
-    el.innerHTML = res.requests.length ? res.requests.map(function(r){
-      return '<div class="qrow" onclick="openForm(\''+r.type+'\',\''+r.entityId+'\',\''+r.key+'\',\''+(r.title||'').replace(/'/g,'’')+'\',\''+(r.why||'').replace(/'/g,'’')+'\')">'
-        +'<div><div class="t">'+r.title+'</div><div class="m">'+r.type+' · '+r.entityId+(r.nudges>0?' · nudged ×'+r.nudges:'')+'</div></div>'
-        +'<div class="m">open &rarr;</div></div>';
-    }).join('') : '<div class="qrow"><div class="m">Nothing waiting — the season is fully told.</div></div>';
-    document.getElementById('type-buttons').innerHTML = Object.keys(SCHEMAS).map(function(t){
-      return '<button onclick="openForm(\''+t+'\',\'\',\'\',\''+SCHEMAS[t].label+'\',\'A record without a request — still schema-locked.\')">'+SCHEMAS[t].label+'</button>';
-    }).join('');
+    renderHome(res.requests);
     // magic link: ?req deep-links into the pre-filled form (nudge emails use it)
     var q=new URLSearchParams(location.search).get('req');
     if(q){ var hit=res.requests.filter(function(r){return r.key===q;})[0];
@@ -203,11 +314,15 @@ function loadQueue(){
 }
 
 function openForm(type, entityId, requestId, title, why){
-  CUR={type:type,entityId:entityId||'—',requestId:requestId,files:[]};
+  CUR={type:type,entityId:entityId||'—',requestId:requestId,files:[],title:title||'',why:why||''};
   var sc=SCHEMAS[type];
+  document.getElementById('mast-label').textContent=sc.label.toLowerCase();
   document.getElementById('f-title').textContent=title||sc.label;
   document.getElementById('f-why').textContent=why||'';
   document.getElementById('f-entity').textContent=CUR.entityId;
+  // a request-less record is honest about it (drop 24 nit 2)
+  document.getElementById('f-goeswith').textContent =
+    requestId ? 'locked · from the request' : 'unattached — a general record.';
   document.getElementById('f-fallback').textContent='Until this is filled, the public sees: '+sc.fallback;
   var cn=document.getElementById('f-confirm');
   if(sc.confirm){ cn.style.display='block';
@@ -255,9 +370,13 @@ function record(){
   return rec;
 }
 function draft(){
-  try{ var sc=SCHEMAS[CUR.type], d={};
-    sc.fields.forEach(function(f){ if(f.control!=='slot'&&f.control!=='select') d[f.key]=val(f); });
-    localStorage.setItem('deskDraft:'+(CUR.requestId||CUR.type), JSON.stringify(d)); }catch(e){}
+  try{ var sc=SCHEMAS[CUR.type], d={}, any=false;
+    sc.fields.forEach(function(f){ if(f.control!=='slot'&&f.control!=='select'){ d[f.key]=val(f); if(d[f.key])any=true; } });
+    var key='deskDraft:'+(CUR.requestId||CUR.type);
+    if(!any){ localStorage.removeItem(key); return; }  // an empty draft is not a draft
+    d.__meta={type:CUR.type,entityId:CUR.entityId==='—'?'':CUR.entityId,requestId:CUR.requestId,
+      title:CUR.title||sc.label,why:CUR.why||''};       // the home's draft belt reads this
+    localStorage.setItem(key, JSON.stringify(d)); }catch(e){}
 }
 function check(){
   var sc=SCHEMAS[CUR.type];
